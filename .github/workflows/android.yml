@@ -58,18 +58,18 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v2.0.8
-          name: "One Click Downloader v2.0.8 (Banner + Interstitial Ads & Single APK)"
+          tag_name: v2.0.9
+          name: "One Click Downloader v2.0.9 (Auto yt-dlp Update & Recovery)"
           body: |
-            ### ⚡ One Click Downloader v2.0.8
+            ### ⚡ One Click Downloader v2.0.9
 
             #### 🌟 What's New:
-            - 💰 **Enhanced Start.io Monetization**: Added Start.io Banner ad directly on home screen + foreground-safe Interstitial video ad on download completion & resume (`App ID: 209468455`).
+            - 🔄 **Auto `yt-dlp` Engine Update (4G/5G & Wi-Fi)**: Enabled mobile-data auto-updates, daily refresh, startup pre-update, and automatic self-healing retry if any YouTube/Instagram link fails due to outdated extractor.
+            - 💰 **Enhanced Start.io Monetization**: Added Start.io Banner ad directly on home screen + foreground-safe Interstitial video ad (`App ID: 209468455`).
             - 🎨 **New Neon Media Frame Logo**: Updated launcher & adaptive app icon with dark neon-3D click-ripple design.
             - 📱 **Mobile UI Alignment Fix**: Equal-height Video HD / Audio MP3 buttons, non-wrapping platform pills, and standalone Paste button beside URL input.
             - 📢 **Official Telegram Channel**: Community channel link (t.me/+pz895xwIR7RjMGFl) in About page.
             - 🌐 **Connected to Website**: Linked with https://one-click-downloader.onrender.com
-            - 🔄 **In-App Auto Update**: Connected to personal repository with `OneClickDownloader.apk` fallback.
 
             #### 📥 Download Links:
             - **Universal APK** (Recommended): `OneClickDownloader.apk`

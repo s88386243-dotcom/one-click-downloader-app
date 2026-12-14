@@ -120,7 +120,7 @@ private const val INTERVAL_DAY = 86_400_000L
 private const val INTERVAL_WEEK = 86_400_000L * 7
 private const val INTERVAL_MONTH = 86_400_000L * 30
 
-const val DEFAULT_INTERVAL = INTERVAL_WEEK // every week
+const val DEFAULT_INTERVAL = INTERVAL_DAY // every day
 
 val UpdateIntervalList =
     mapOf(
@@ -213,7 +213,7 @@ private val BooleanPreferenceDefaults =
     mapOf(
         FORMAT_SELECTION to false,
         CONFIGURE to false,
-        CELLULAR_DOWNLOAD to false,
+        CELLULAR_DOWNLOAD to true,
         YT_DLP_AUTO_UPDATE to true,
         NOTIFICATION to true,
         EMBED_METADATA to true,

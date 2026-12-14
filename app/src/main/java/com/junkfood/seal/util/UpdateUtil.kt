@@ -10,7 +10,9 @@ import com.junkfood.seal.App
 import com.junkfood.seal.App.Companion.context
 import com.junkfood.seal.R
 import com.junkfood.seal.util.FileUtil.getFileProvider
+import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import com.junkfood.seal.util.PreferenceUtil.getInt
+import com.junkfood.seal.util.PreferenceUtil.getLong
 import com.junkfood.seal.util.PreferenceUtil.updateLong
 import com.yausername.youtubedl_android.YoutubeDL
 import java.io.File
@@ -21,6 +23,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -38,6 +42,8 @@ object UpdateUtil {
     private const val X86 = "x86"
     private const val X64 = "x86_64"
     private const val TAG = "UpdateUtil"
+    private val ytdlpUpdateMutex = Mutex()
+    @Volatile private var lastAutoRefreshAttemptMs = 0L
 
     private val client = OkHttpClient()
     private val requestForLatestRelease =
@@ -72,6 +78,27 @@ object UpdateUtil {
                     val now = System.currentTimeMillis()
                     YT_DLP_UPDATE_TIME.updateLong(now)
                 }
+        }
+
+    fun shouldAutoRefreshOnFailure(): Boolean =
+        System.currentTimeMillis() - lastAutoRefreshAttemptMs > 600_000L
+
+    suspend fun ensureYtDlpUpToDate(force: Boolean = false): YoutubeDL.UpdateStatus? =
+        withContext(Dispatchers.IO) {
+            if (!App.isYoutubeDlReady) return@withContext null
+            if (!force && !YT_DLP_AUTO_UPDATE.getBoolean()) return@withContext null
+            ytdlpUpdateMutex.withLock {
+                val now = System.currentTimeMillis()
+                val lastUpdate = YT_DLP_UPDATE_TIME.getLong()
+                val interval = YT_DLP_UPDATE_INTERVAL.getLong()
+                if (!force && lastUpdate > 0L && now < lastUpdate + interval) {
+                    return@withLock YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE
+                }
+                if (force) {
+                    lastAutoRefreshAttemptMs = now
+                }
+                runCatching { updateYtDlp() }.getOrNull()
+            }
         }
 
     private fun getLatestRelease(): Release =

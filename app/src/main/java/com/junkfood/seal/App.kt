@@ -97,6 +97,10 @@ class App : Application() {
                     FileUtil.writeContentToFile(it, getCookiesFile())
                 }
                 UpdateUtil.deleteOutdatedApk()
+                isYoutubeDlReady = true
+                applicationScope.launch(Dispatchers.IO) {
+                    runCatching { UpdateUtil.ensureYtDlpUpToDate() }
+                }
             } catch (th: Throwable) {
                 withContext(Dispatchers.Main) { startCrashReportActivity(th) }
             }
@@ -133,6 +137,7 @@ class App : Application() {
         lateinit var connectivityManager: ConnectivityManager
         lateinit var packageInfo: PackageInfo
 
+        @Volatile var isYoutubeDlReady = false
         var isServiceRunning = false
 
         private val connection =

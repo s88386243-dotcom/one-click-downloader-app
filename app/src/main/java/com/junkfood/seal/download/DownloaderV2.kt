@@ -24,6 +24,7 @@ import com.junkfood.seal.util.DownloadUtil
 import com.junkfood.seal.util.FileUtil
 import com.junkfood.seal.util.NotificationUtil
 import com.junkfood.seal.util.PreferenceUtil
+import com.junkfood.seal.util.UpdateUtil
 import com.junkfood.seal.util.VideoInfo
 import com.yausername.youtubedl_android.YoutubeDL
 import kotlin.collections.component1
@@ -252,12 +253,28 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
         val playlistIndex = if (taskInfo is TypeInfo.Playlist) taskInfo.index else null
         scope
             .launch(Dispatchers.Default) {
-                DownloadUtil.fetchVideoInfoFromUrl(
+                var result =
+                    DownloadUtil.fetchVideoInfoFromUrl(
                         url = url,
                         playlistIndex = playlistIndex,
                         preferences = preferences,
                         taskKey = id,
                     )
+                if (result.isFailure && result.exceptionOrNull() !is YoutubeDL.CanceledException) {
+                    if (UpdateUtil.shouldAutoRefreshOnFailure()) {
+                        val updated = UpdateUtil.ensureYtDlpUpToDate(force = true)
+                        if (updated == YoutubeDL.UpdateStatus.DONE || updated == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE) {
+                            result =
+                                DownloadUtil.fetchVideoInfoFromUrl(
+                                    url = url,
+                                    playlistIndex = playlistIndex,
+                                    preferences = preferences,
+                                    taskKey = id,
+                                )
+                        }
+                    }
+                }
+                result
                     .onSuccess {
                         info = it
                         downloadState = ReadyWithInfo
