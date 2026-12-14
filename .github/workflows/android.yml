@@ -58,17 +58,17 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v2.0.6
-          name: "One Click Downloader v2.0.6 (New 3D Logo, Monetization & Community)"
+          tag_name: v2.0.7
+          name: "One Click Downloader v2.0.7 (New Neon Icon & Aligned Mobile UI)"
           body: |
-            ### ⚡ One Click Downloader v2.0.6
+            ### ⚡ One Click Downloader v2.0.7
 
             #### 🌟 What's New:
-            - 🎨 **Trending 3D App Icon**: Replaced default launcher with ultra-modern electric neon 3D squircle logo.
-            - 📢 **Official Telegram Channel**: Added community channel link (t.me/+pz895xwIR7RjMGFl) in About page.
-            - 💰 **Start.io Monetization**: High-paying video interstitial ad on download completion.
-            - 📱 **Spacious UI**: Big touch-friendly video and MP3 download buttons.
-            - 🌐 **Connected to Website**: Linked with https://one-click-downloader.antideploy.app
+            - 🎨 **New Neon Media Frame Logo**: Updated launcher & adaptive app icon with dark neon-3D click-ripple design.
+            - 📱 **Mobile UI Alignment Fix**: Equal-height Video HD / Audio MP3 buttons, non-wrapping platform pills, and standalone Paste button beside URL input.
+            - 📢 **Official Telegram Channel**: Community channel link (t.me/+pz895xwIR7RjMGFl) in About page.
+            - 💰 **Start.io Monetization**: Integrated Start.io ads (App ID 209468455).
+            - 🌐 **Connected to Website**: Linked with https://one-click-downloader.onrender.com
             - 🔄 **In-App Auto Update**: Connected to personal repository.
 
             #### 📥 Download Links:

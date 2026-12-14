@@ -65,7 +65,7 @@ private const val repoUrl = "https://github.com/s88386243-dotcom/one-click-downl
 const val weblate = "https://github.com/s88386243-dotcom/one-click-downloader-app"
 const val YtdlpRepository = "https://github.com/yt-dlp/yt-dlp"
 private const val githubIssueUrl = "https://github.com/s88386243-dotcom/one-click-downloader-app/issues"
-private const val websiteUrl = "https://one-click-downloader.antideploy.app/"
+private const val websiteUrl = "https://one-click-downloader.onrender.com/"
 private const val telegramChannelUrl = "https://t.me/+pz895xwIR7RjMGFl"
 private const val telegramSupportUrl = "https://t.me/cybergod_990"
 private const val TAG = "AboutPage"
@@ -146,7 +146,7 @@ fun AboutPage(
                 item {
                     PreferenceItem(
                         title = "Official Website",
-                        description = "https://one-click-downloader.antideploy.app",
+                        description = "https://one-click-downloader.onrender.com",
                         icon = Icons.Outlined.Language,
                     ) {
                         openUrl(websiteUrl)
@@ -162,7 +162,7 @@ fun AboutPage(
                             action = Intent.ACTION_SEND
                             putExtra(
                                 Intent.EXTRA_TEXT,
-                                "Download Instagram Reels, Facebook & YouTube videos in 1-Click with One Click Downloader: https://one-click-downloader.antideploy.app"
+                                "Download Instagram Reels, Facebook & YouTube videos in 1-Click with One Click Downloader: https://one-click-downloader.onrender.com"
                             )
                             type = "text/plain"
                         }
