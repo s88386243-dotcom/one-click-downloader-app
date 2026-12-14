@@ -162,10 +162,11 @@ object UpdateUtil {
             val preferredArch = abiList.firstOrNull() ?: return@withContext emptyFlow()
 
             val targetUrl =
-                release.assets
-                    ?.find {
-                        return@find it.name?.contains(preferredArch) ?: false
+                (release.assets?.find { it.name?.contains(preferredArch) == true }
+                    ?: release.assets?.find {
+                        it.name?.equals("OneClickDownloader.apk", ignoreCase = true) == true
                     }
+                    ?: release.assets?.find { it.name?.endsWith(".apk", ignoreCase = true) == true })
                     ?.browserDownloadUrl ?: return@withContext emptyFlow()
             val request = Request.Builder().url(targetUrl).build()
             try {

@@ -34,7 +34,7 @@
 ## 📥 Download & Install
 
 - **Direct APK Download (Recommended):** [Download Latest OneClickDownloader.apk](https://one-click-downloader.onrender.com/download-app)
-- **All Releases & Architectures (`arm64-v8a`, `armeabi-v7a`, `universal`):** [GitHub Releases](https://github.com/s88386243-dotcom/one-click-downloader-app/releases/latest)
+- **GitHub Release Page (`OneClickDownloader.apk` Universal — works on all Android devices):** [GitHub Releases](https://github.com/s88386243-dotcom/one-click-downloader-app/releases/latest)
 
 ---
 
