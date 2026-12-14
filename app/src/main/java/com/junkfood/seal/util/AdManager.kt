@@ -15,10 +15,15 @@ import java.lang.ref.WeakReference
 object AdManager {
     private const val TAG = "AdManager"
     const val APP_ID = "209468455"
+    private const val INTERSTITIAL_COOLDOWN_MS = 45_000L
+
     private var activityRef: WeakReference<Activity>? = null
     private var startAppAd: StartAppAd? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var isLoading = false
+    private var isInForeground = false
+    private var pendingInterstitial = false
+    private var lastShownAtMs = 0L
 
     fun init(context: Context) {
         try {
@@ -32,15 +37,27 @@ object AdManager {
 
     fun updateActivity(activity: Activity) {
         activityRef = WeakReference(activity)
+        isInForeground = true
         mainHandler.post {
             try {
                 if (startAppAd == null) {
                     startAppAd = StartAppAd(activity)
                 }
-                preloadAd()
+                if (pendingInterstitial) {
+                    pendingInterstitial = false
+                    showInterstitial(activity)
+                } else {
+                    preloadAd()
+                }
             } catch (e: Throwable) {
                 Log.e(TAG, "Error binding StartAppAd to activity", e)
             }
+        }
+    }
+
+    fun onPause(activity: Activity) {
+        if (activityRef?.get() === activity) {
+            isInForeground = false
         }
     }
 
@@ -79,10 +96,25 @@ object AdManager {
     fun showInterstitial(context: Context? = null) {
         mainHandler.post {
             try {
-                val act = activityRef?.get() ?: (context as? Activity)
-                val ad = startAppAd ?: if (act != null) StartAppAd(act).also { startAppAd = it } else null
+                val now = System.currentTimeMillis()
+                if (now - lastShownAtMs < INTERSTITIAL_COOLDOWN_MS) {
+                    Log.d(TAG, "Skipping interstitial due to cooldown")
+                    preloadAd()
+                    return@post
+                }
 
-                if (ad != null && ad.isReady) {
+                val act = activityRef?.get() ?: (context as? Activity)
+                if (!isInForeground || act == null || act.isFinishing || act.isDestroyed) {
+                    Log.d(TAG, "App in background; deferring interstitial until resume")
+                    pendingInterstitial = true
+                    preloadAd()
+                    return@post
+                }
+
+                val ad = startAppAd ?: StartAppAd(act).also { startAppAd = it }
+
+                if (ad.isReady) {
+                    lastShownAtMs = now
                     Log.d(TAG, "Showing StartApp interstitial ad")
                     ad.showAd(
                         object : AdDisplayListener {
@@ -101,18 +133,24 @@ object AdManager {
 
                             override fun adNotDisplayed(ad: Ad?) {
                                 Log.w(TAG, "Ad not displayed, preloading next ad")
+                                lastShownAtMs = 0L
                                 preloadAd()
                             }
                         }
                     )
-                } else if (ad != null) {
+                } else {
                     Log.d(TAG, "Ad not ready yet, loading and showing on receipt")
                     ad.loadAd(
                         StartAppAd.AdMode.AUTOMATIC,
                         object : AdEventListener {
                             override fun onReceiveAd(receivedAd: Ad) {
-                                Log.d(TAG, "Fallback ad received, showing now")
-                                ad.showAd()
+                                if (isInForeground && !act.isFinishing && !act.isDestroyed) {
+                                    lastShownAtMs = System.currentTimeMillis()
+                                    Log.d(TAG, "Fallback ad received, showing now")
+                                    ad.showAd()
+                                } else {
+                                    pendingInterstitial = true
+                                }
                                 preloadAd()
                             }
 
@@ -121,8 +159,6 @@ object AdManager {
                             }
                         },
                     )
-                } else if (act != null) {
-                    StartAppAd.showAd(act)
                 }
             } catch (e: Throwable) {
                 Log.e(TAG, "Error showing interstitial ad", e)

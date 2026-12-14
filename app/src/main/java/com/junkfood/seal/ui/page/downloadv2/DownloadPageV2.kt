@@ -101,6 +101,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import android.view.View
+import android.widget.FrameLayout
+import com.junkfood.seal.util.AdManager
+import com.startapp.sdk.ads.banner.Banner
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.junkfood.seal.R
@@ -236,6 +241,7 @@ fun DownloadPageV2(
         },
         onQuickDownload = { url, audioOnly ->
             view.slightHapticFeedback()
+            AdManager.preloadAd()
             dialogViewModel.postAction(
                 Action.DownloadWithPreset(
                     urlList = listOf(url),
@@ -468,6 +474,12 @@ fun DownloadPageImplV2(
                         QuickDownloadCard(
                             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                             onDownload = onQuickDownload,
+                        )
+                    }
+
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        StartAppBannerAd(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
                         )
                     }
 
@@ -897,6 +909,48 @@ private fun QuickDownloadCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun StartAppBannerAd(modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            ),
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(vertical = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            AndroidView(
+                modifier = Modifier.fillMaxWidth(),
+                factory = { ctx ->
+                    try {
+                        FrameLayout(ctx).apply {
+                            layoutParams =
+                                FrameLayout.LayoutParams(
+                                    FrameLayout.LayoutParams.MATCH_PARENT,
+                                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                                )
+                            addView(
+                                Banner(ctx),
+                                FrameLayout.LayoutParams(
+                                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                                    android.view.Gravity.CENTER_HORIZONTAL,
+                                ),
+                            )
+                        }
+                    } catch (_: Throwable) {
+                        View(ctx)
+                    }
+                },
+            )
         }
     }
 }

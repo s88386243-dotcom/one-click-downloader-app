@@ -94,4 +94,9 @@ class MainActivity : AppCompatActivity() {
         AdManager.updateActivity(this)
     }
 
+    override fun onPause() {
+        AdManager.onPause(this)
+        super.onPause()
+    }
+
 }

@@ -1,5 +1,9 @@
 # Changelog — One Click Downloader
 
+## v2.0.8
+- **Start.io Banner & Foreground-Safe Interstitials**: Added a live Start.io Banner ad on the home screen (`QuickDownloadCard` ke neeche) and deferred background download completion interstitials to show cleanly on resume.
+- **Single Universal APK Releases**: Publish only `OneClickDownloader.apk` in GitHub Releases + updater fallback.
+
 ## v2.0.7
 - **New Neon Media Frame Logo**: Updated launcher & adaptive Android icons with the custom Neon 3D Click-Ripple icon.
 - **Mobile UI Alignment Fix**: Equal-height `Video HD` & `Audio MP3` buttons, non-wrapping platform chips, and standalone `Paste` button beside the URL input box.
